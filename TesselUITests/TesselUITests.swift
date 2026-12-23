@@ -8,10 +8,10 @@ final class TesselUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-UITesting"]
         app.launch()
+        waitForMainScreen()
     }
 
     func testLaunchShowsFirstLevelAndControls() {
-        XCTAssertTrue(element("level-title").waitForExistence(timeout: 20))
         XCTAssertEqual(element("level-title").label, "First Cube")
         XCTAssertTrue(element("puzzle-board").exists)
         XCTAssertTrue(element("gallery-button").exists)
@@ -20,13 +20,14 @@ final class TesselUITests: XCTestCase {
         XCTAssertTrue(element("hint-button").exists)
         XCTAssertTrue(element("sound-toggle").exists)
         XCTAssertTrue(element("move-count").exists)
+        XCTAssertTrue(hexTile(q: 0, r: 0).waitForExistence(timeout: 10))
     }
 
     func testTapRotatesAndUndoResetRestoreMoves() {
-        XCTAssertTrue(element("level-title").waitForExistence(timeout: 20))
-        let hex = firstHittableHex()
-        XCTAssertNotNil(hex)
-        hex?.tap()
+        let hex = hexTile(q: 1, r: 0)
+        XCTAssertTrue(hex.waitForExistence(timeout: 10))
+        XCTAssertTrue(hex.isHittable)
+        hex.tap()
 
         let moves = element("move-count")
         XCTAssertTrue(moves.waitForExistence(timeout: 5))
@@ -35,35 +36,41 @@ final class TesselUITests: XCTestCase {
         element("undo-button").tap()
         XCTAssertTrue(moveCount(moves, equals: 0), "Undo should restore the opening move count")
 
-        hex?.tap()
+        hex.tap()
         XCTAssertTrue(moveCount(moves, equals: 1))
         element("reset-button").tap()
         XCTAssertTrue(moveCount(moves, equals: 0), "Reset should restore the opening move count")
     }
 
     func testGalleryOpensAndSelectsALevel() {
-        XCTAssertTrue(element("gallery-button").waitForExistence(timeout: 20))
-        element("gallery-button").tap()
+        let galleryButton = element("gallery-button")
+        XCTAssertTrue(galleryButton.waitForExistence(timeout: 10))
+        galleryButton.tap()
 
-        let gallery = element("gallery-sheet")
-        XCTAssertTrue(gallery.waitForExistence(timeout: 5) || element("gallery-level-1").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("gallery-level-2").waitForExistence(timeout: 5))
-        element("gallery-level-2").tap()
+        let levelTwo = element("gallery-level-2")
+        XCTAssertTrue(
+            levelTwo.waitForExistence(timeout: 30) || element("gallery-sheet").waitForExistence(timeout: 5),
+            "Gallery did not appear after a cold launch"
+        )
+        XCTAssertTrue(levelTwo.waitForExistence(timeout: 30))
+        levelTwo.tap()
 
         let title = element("level-title")
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertEqual(title.label, "Hollow Frame")
     }
 
-    private func firstHittableHex() -> XCUIElement? {
-        let hexes = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hex-'"))
-        for index in 0..<hexes.count {
-            let hex = hexes.element(boundBy: index)
-            if hex.exists && hex.isHittable {
-                return hex
-            }
-        }
-        return hexes.firstMatch.exists ? hexes.firstMatch : nil
+    private func waitForMainScreen() {
+        // Cold GitHub Actions simulators can take well over 20 seconds to
+        // present the first SwiftUI frame after install.
+        let title = element("level-title")
+        XCTAssertTrue(title.waitForExistence(timeout: 60), "Main screen did not appear after launch")
+        XCTAssertTrue(element("puzzle-board").waitForExistence(timeout: 15))
+        XCTAssertTrue(element("gallery-button").waitForExistence(timeout: 10))
+    }
+
+    private func hexTile(q: Int, r: Int) -> XCUIElement {
+        element("hex-\(q)-\(r)")
     }
 
     private func moveCount(_ element: XCUIElement, equals value: Int) -> Bool {

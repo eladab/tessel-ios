@@ -28,11 +28,17 @@ struct BoardCanvas: View {
                         drawSheen(context: &context, size: size, transform: transform)
                     }
                 }
+                .accessibilityHidden(true)
+
                 if showsChrome, let onTap {
                     hitTargets(transform: transform, onTap: onTap)
                 }
             }
         }
+        // Keep the board as a container so each hex button stays visible to
+        // VoiceOver and XCUITest. A lone identifier on this view would collapse
+        // the children and hide the tiles.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(showsChrome ? "puzzle-board" : "artwork-preview")
     }
 
@@ -158,17 +164,26 @@ struct BoardCanvas: View {
     private func hitTargets(transform: BoardTransform, onTap: @escaping (HexCoord) -> Void) -> some View {
         ForEach(playfield.hexes, id: \.self) { hex in
             let center = transform.point(playfield.layout.center(of: hex))
+            let side = max(44, transform.hexPixel * 1.2)
             Button {
                 onTap(hex)
             } label: {
-                Color.clear
-                    .frame(width: transform.hexPixel * 1.35, height: transform.hexPixel * 1.35)
+                // XCUITest ignores fully clear hit targets, so keep a nearly
+                // invisible fill while the hex shape stays the touch region.
+                HexagonShape()
+                    .fill(Color.white.opacity(0.012))
+                    .frame(width: side, height: side)
                     .contentShape(HexagonShape())
             }
             .buttonStyle(.plain)
+            .frame(width: side, height: side)
+            .contentShape(HexagonShape())
             .position(center)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("hex-\(hex.q)-\(hex.r)")
             .accessibilityLabel(accessibilityLabel(for: hex))
+            .accessibilityHint("Rotates this tile sixty degrees clockwise")
         }
     }
 
