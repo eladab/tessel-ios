@@ -40,7 +40,6 @@ final class GameModel {
         self.lockedWiggle = nil
         self.pulseCoupling = []
         self.store = progress
-        self.tones = ToneEngine()
         self.isUITest = uiTesting
     }
 
