@@ -20,13 +20,28 @@ final class GameModel {
     private let isUITest: Bool
 
     init(defaults: UserDefaults) {
-        self.store = ProgressStore(defaults: defaults)
-        self.isUITest = ProcessInfo.processInfo.arguments.contains("-UITesting")
-        let startID = ProcessInfo.processInfo.arguments.contains("-UITesting") ? 1 : store.currentLevel
-        self.levelID = min(max(1, startID), LevelCatalog.levels.count)
-        self.engine = PuzzleEngine(playfield: LevelCatalog.playfield(id: self.levelID))
-        self.soundEnabled = store.soundEnabled
-        self.captionVisible = engine.level.caption != nil
+        // `@Observable` rewrites stored properties, so Xcode 26 rejects any
+        // `self` access until every stored property has been assigned.
+        let progress = ProgressStore(defaults: defaults)
+        let uiTesting = ProcessInfo.processInfo.arguments.contains("-UITesting")
+        let requestedLevel = uiTesting ? 1 : progress.currentLevel
+        let resolvedLevel = min(max(1, requestedLevel), LevelCatalog.levels.count)
+        let playfield = LevelCatalog.playfield(id: resolvedLevel)
+        let puzzle = PuzzleEngine(playfield: playfield)
+
+        self.engine = puzzle
+        self.levelID = resolvedLevel
+        self.showingGallery = false
+        self.soundEnabled = progress.soundEnabled
+        self.hintHex = nil
+        self.captionVisible = playfield.level.caption != nil
+        self.completionVisible = false
+        self.sheenProgress = 0
+        self.lockedWiggle = nil
+        self.pulseCoupling = []
+        self.store = progress
+        self.tones = ToneEngine()
+        self.isUITest = uiTesting
     }
 
     var level: LevelDefinition { engine.level }
