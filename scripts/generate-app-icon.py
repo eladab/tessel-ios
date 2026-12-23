@@ -7,56 +7,71 @@ import zlib
 from pathlib import Path
 
 SIZE = 1024
+PAPER = (244, 240, 232)
+INK = (25, 25, 28)
+TOP = (250, 247, 240)
+LEFT = (154, 147, 135)
+RIGHT = (36, 36, 40)
+BRASS = (184, 150, 90)
 
 
 def pixel(x: int, y: int) -> tuple[int, int, int]:
     cx = (SIZE - 1) / 2
-    cy = (SIZE - 1) / 2
+    cy = (SIZE - 1) / 2 + 18
     dx = x - cx
     dy = y - cy
     dist = math.hypot(dx, dy)
-    ink = blend((26, 37, 61), (8, 12, 28), min(1.0, dist / (SIZE * 0.72)))
+    paper = blend(PAPER, (231, 224, 212), min(1.0, dist / (SIZE * 0.78)))
 
-    if inside_craft(dx, dy):
-        return (126, 224, 198)
+    if inside_hex(dx, dy, SIZE * 0.34):
+        if inside_hex(dx, dy, SIZE * 0.325):
+            cube = cube_color(dx, dy + 20)
+            if cube is not None:
+                return cube
+            return paper
+        return INK
 
-    core = SIZE * 0.085
-    if dist <= core:
-        highlight = max(0.0, 1 - dist / core)
-        return blend((242, 193, 78), (255, 244, 214), highlight * 0.85)
+    ring = abs(dist - SIZE * 0.40)
+    if ring < SIZE * 0.006:
+        return blend(paper, BRASS, 0.55)
 
-    ring = abs(dist - SIZE * 0.30)
-    if ring < SIZE * 0.016:
-        edge = 1 - ring / (SIZE * 0.016)
-        return blend(ink, (126, 224, 198), edge)
-
-    return ink
-
-
-def inside_craft(dx: float, dy: float) -> bool:
-    # A small chevron sitting on the top of the ring. Image y grows downward,
-    # so "up" is negative dy.
-    radius = SIZE * 0.30
-    local_x = dx
-    local_y = dy + radius
-    nose = (0.0, -SIZE * 0.055)
-    left = (-SIZE * 0.042, SIZE * 0.028)
-    notch = (0.0, SIZE * 0.006)
-    right = (SIZE * 0.042, SIZE * 0.028)
-    point = (local_x, local_y)
-    return point_in_triangle(point, nose, left, notch) or point_in_triangle(point, nose, notch, right)
+    return paper
 
 
-def point_in_triangle(p, a, b, c) -> bool:
-    def sign(p1, p2, p3):
-        return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
+def cube_color(dx: float, dy: float):
+    # Isometric cube centered in the hex.
+    s = SIZE * 0.13
+    # Top face
+    top = [(-s, -s * 0.15), (0, -s * 0.72), (s, -s * 0.15), (0, s * 0.42)]
+    left = [(-s, -s * 0.15), (0, s * 0.42), (0, s * 1.28), (-s, s * 0.70)]
+    right = [(s, -s * 0.15), (0, s * 0.42), (0, s * 1.28), (s, s * 0.70)]
+    if point_in_poly((dx, dy), top):
+        return TOP
+    if point_in_poly((dx, dy), left):
+        return LEFT
+    if point_in_poly((dx, dy), right):
+        return RIGHT
+    return None
 
-    d1 = sign(p, a, b)
-    d2 = sign(p, b, c)
-    d3 = sign(p, c, a)
-    has_neg = d1 < 0 or d2 < 0 or d3 < 0
-    has_pos = d1 > 0 or d2 > 0 or d3 > 0
-    return not (has_neg and has_pos)
+
+def inside_hex(dx: float, dy: float, radius: float) -> bool:
+    # Pointy-top hex.
+    x = abs(dx)
+    y = abs(dy)
+    return y <= radius and (x * math.sqrt(3) + y) <= radius * math.sqrt(3)
+
+
+def point_in_poly(point, polygon) -> bool:
+    x, y = point
+    inside = False
+    j = len(polygon) - 1
+    for i, (xi, yi) in enumerate(polygon):
+        xj, yj = polygon[j]
+        intersects = ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi)
+        if intersects:
+            inside = not inside
+        j = i
+    return inside
 
 
 def blend(base, ink, amount):
@@ -81,6 +96,6 @@ def write_png(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "GameStarter" / "Resources" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
+    destination = Path(__file__).resolve().parents[1] / "Tessel" / "Resources" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
     write_png(destination)
     print(f"Wrote {destination} ({destination.stat().st_size} bytes)")
