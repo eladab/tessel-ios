@@ -17,14 +17,26 @@ struct MuseumBackground: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !motionEnabled)) { timeline in
-            Canvas { context, size in
-                let time = motionEnabled ? timeline.date.timeIntervalSinceReferenceDate : 0
-                draw(context: &context, size: size, time: time, moving: motionEnabled)
+        Group {
+            if motionEnabled {
+                TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: false)) { timeline in
+                    canvas(time: timeline.date.timeIntervalSinceReferenceDate, moving: true)
+                }
+            } else {
+                // UI tests and Reduce Motion get a still canvas. A paused
+                // TimelineView can still keep XCUITest from reaching idle.
+                canvas(time: 0, moving: false)
             }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func canvas(time: TimeInterval, moving: Bool) -> some View {
+        Canvas { context, size in
+            draw(context: &context, size: size, time: time, moving: moving)
+        }
         .allowsHitTesting(false)
     }
 

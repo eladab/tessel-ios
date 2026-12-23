@@ -18,7 +18,6 @@ struct GameScreen: View {
 
     var body: some View {
         ZStack {
-            MuseumBackground()
             VStack(spacing: 0) {
                 TopBar(model: model)
                 if model.captionVisible, let caption = model.level.caption {
@@ -29,29 +28,16 @@ struct GameScreen: View {
                         .transition(.opacity)
                         .accessibilityIdentifier("mechanic-caption")
                 }
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: isUITest || !motion.isAnimating)) { timeline in
-                    BoardCanvas(
-                        playfield: model.playfield,
-                        orientations: visualOrientations(at: timeline.date),
-                        solved: model.isSolved,
-                        hintHex: model.hintHex,
-                        lockedWiggle: model.lockedWiggle,
-                        pulseCoupling: model.pulseCoupling,
-                        sheenProgress: sheen,
-                        seamOpacity: { a, b in
-                            model.engine.neighborsAreSeamLocked(a, b) ? 1 : 0
-                        },
-                        onTap: { hex in
-                            rotate(hex)
-                        }
-                    )
-                }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 8)
+                board
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 8)
             }
             if model.completionVisible {
                 completionOverlay
             }
+        }
+        .background {
+            MuseumBackground()
         }
         .sheet(isPresented: $model.showingGallery) {
             GalleryView(model: model)
@@ -80,6 +66,35 @@ struct GameScreen: View {
             }
         }
         .statusBarHidden(true)
+    }
+
+    @ViewBuilder
+    private var board: some View {
+        if isUITest || !motion.isAnimating {
+            boardCanvas(orientations: visualOrientations(at: Date()))
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
+                boardCanvas(orientations: visualOrientations(at: timeline.date))
+            }
+        }
+    }
+
+    private func boardCanvas(orientations: [HexCoord: Double]) -> BoardCanvas {
+        BoardCanvas(
+            playfield: model.playfield,
+            orientations: orientations,
+            solved: model.isSolved,
+            hintHex: model.hintHex,
+            lockedWiggle: model.lockedWiggle,
+            pulseCoupling: model.pulseCoupling,
+            sheenProgress: sheen,
+            seamOpacity: { a, b in
+                model.engine.neighborsAreSeamLocked(a, b) ? 1 : 0
+            },
+            onTap: { hex in
+                rotate(hex)
+            }
+        )
     }
 
     private var completionOverlay: some View {
