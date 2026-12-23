@@ -42,6 +42,24 @@ final class TesselUITests: XCTestCase {
         XCTAssertTrue(moveCount(moves, equals: 0), "Reset should restore the opening move count")
     }
 
+    func testRapidTapsKeepMoveCountAndTilesHittable() {
+        let hex = hexTile(q: 1, r: 0)
+        XCTAssertTrue(hex.waitForExistence(timeout: 10))
+        XCTAssertTrue(hex.isHittable)
+        hex.tap()
+        hex.tap()
+        hex.tap()
+
+        let moves = element("move-count")
+        XCTAssertTrue(moves.waitForExistence(timeout: 5))
+        XCTAssertTrue(moveCount(moves, equals: 3), "Rapid taps should register three moves, got \(moves.label)")
+        XCTAssertTrue(hexTile(q: 0, r: 0).isHittable)
+        XCTAssertTrue(hexTile(q: -1, r: 1).isHittable)
+
+        element("reset-button").tap()
+        XCTAssertTrue(moveCount(moves, equals: 0), "Reset should restore the opening move count")
+    }
+
     func testGalleryOpensAndSelectsALevel() {
         let galleryButton = element("gallery-button")
         XCTAssertTrue(galleryButton.waitForExistence(timeout: 10))
@@ -58,6 +76,18 @@ final class TesselUITests: XCTestCase {
         let title = element("level-title")
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertEqual(title.label, "Hollow Frame")
+    }
+
+    func testGalleryOpensCreatureLevel() {
+        element("gallery-button").tap()
+        let swallows = element("gallery-level-13")
+        XCTAssertTrue(swallows.waitForExistence(timeout: 30), "Creature level missing from gallery")
+        swallows.tap()
+        let title = element("level-title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.label, "Swallows")
+        XCTAssertTrue(hexTile(q: 0, r: 0).waitForExistence(timeout: 10))
+        XCTAssertTrue(hexTile(q: 1, r: 0).isHittable)
     }
 
     private func waitForMainScreen() {

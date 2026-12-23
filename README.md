@@ -1,6 +1,6 @@
 # Tessel
 
-Tessel is a museum-grade hexagon rotation puzzle for iOS 17 and later. Each level is a continuous Escher-like optical illusion — tumbling cubes, hollow frames, Penrose tribars, endless stairs, vaults, Necker lattices, cantilevered towers, and nested wells — sliced onto hexagonal tiles. Rotate a tile 60° clockwise. When neighboring shards share the solved orientation, their hairline seam dissolves and the sculpture snaps into solid 3D architecture.
+Tessel is a museum-grade hexagon rotation puzzle for iOS 17 and later. Each level is a continuous Escher-like optical illusion — tumbling cubes, hollow frames, Penrose tribars, endless stairs, vaults, Necker lattices, cantilevered towers, nested wells, and interlocking animal tessellations — sliced onto hexagonal tiles. Rotate a tile 60° clockwise. When neighboring shards share the solved orientation, their hairline seam dissolves and the sculpture snaps into solid 3D architecture or a flock of birds, lizards, koi, and moths.
 
 The rules, hex math, world-space artwork, clipping, symmetry-aware solve detection, coupled and locked moves, and the deterministic scrambler live in [`Packages/GameCore`](Packages/GameCore). The iOS app is a SwiftUI `Canvas` renderer with no SpriteKit scene and no bitmap tiles. XcodeGen generates the project, so pull requests do not carry an `xcodeproj` diff. The bundle id and the Apple team id come from xcconfig and from GitHub configuration, not from Swift source.
 
@@ -13,15 +13,20 @@ Both workflows use GitHub-hosted `macos-26` runners and Xcode **26.6**. Ruby is 
 
 ## Play
 
-Twelve handcrafted levels in three chapters:
+Eighteen handcrafted levels in four chapters:
 
 1. **Forms** — pure rotation. *First Cube*, *Hollow Frame*, *Tribar*, *Ascending*.
 2. **Anchors** — locked keystones stay fixed and pin the perspective. *Keystone Vault*, *Necker Lattice*, *Cantilever*, *Infinity Wells*.
 3. **Gears** — coupled hexes turn together, some in opposite directions, alongside keystones. *Twin Pivot*, *Counterpoise*, *Escher's Atrium*, *Grand Monument*.
+4. **Creatures** — Escher figure-ground animals. *Swallows*, *Geckos*, *Koi*, *Moths*, *Sky and Water*, *Reptiles*.
+
+Play order places *Swallows* immediately after *First Cube*, then weaves the remaining creature boards through the original sculptures. Level ids 1–12 stay stable for saved progress.
+
+The board sits on ivory parchment with faint isometric construction lines and a hex lattice. Slow hexagonal ripples, drifting motes, and distant bird marks keep the field calm. Reduce Motion and UI tests freeze that background.
 
 Every scramble is produced from the solved artwork using only legal player moves, so each board is solvable and `par` is the scramble length. Solve detection is rotational-symmetry aware: if a clipped tile looks the same after 60°, 120°, or 180°, any matching orientation counts.
 
-The top bar stays inside the safe area. Gallery miniatures show the live vector artwork, scrambled or completed.
+The top bar stays inside the safe area. Gallery miniatures show the live vector artwork, scrambled or completed. Tile spins always settle on an exact 60° spoke, including after rapid taps and linked-gear bursts.
 
 ## Identity
 

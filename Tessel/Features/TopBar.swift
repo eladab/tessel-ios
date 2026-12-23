@@ -44,7 +44,7 @@ struct TopBar: View {
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Palette.paper.opacity(0.94))
+        .background(Palette.paper.opacity(0.88))
     }
 
     private func barButton(_ systemName: String, id: String, label: String, action: @escaping () -> Void) -> some View {

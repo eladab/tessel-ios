@@ -13,11 +13,24 @@ public enum ArtworkID: String, CaseIterable, Sendable {
     case counterpoise
     case escherAtrium
     case grandMonument
+    case swallows
+    case geckos
+    case koi
+    case moths
+    case skyAndWater
+    case reptiles
 }
 
 /// Mathematically constructed world-space optical illusions.
 public enum Artworks {
     public static func polygons(for id: ArtworkID) -> [WorldPolygon] {
+        switch id {
+        case .swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles:
+            return CreatureArt.polygons(for: id)
+        default:
+            break
+        }
+
         var scene = IsoScene()
         switch id {
         case .firstCube:
@@ -45,6 +58,8 @@ public enum Artworks {
             escherAtrium(&scene)
         case .grandMonument:
             grandMonument(&scene)
+        case .swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles:
+            break
         }
         return scene.projectedPolygons()
     }
