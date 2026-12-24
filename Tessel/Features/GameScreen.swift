@@ -37,7 +37,7 @@ struct GameScreen: View {
             }
         }
         .background {
-            MuseumBackground()
+            MuseumBackground(chapter: model.level.chapter)
         }
         .sheet(isPresented: $model.showingGallery) {
             GalleryView(model: model)

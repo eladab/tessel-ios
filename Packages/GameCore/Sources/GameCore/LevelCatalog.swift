@@ -162,19 +162,19 @@ public enum LevelCatalog {
         LevelDefinition(
             id: 13,
             title: "Swallows",
-            artworkTitle: "Flock in Flight",
+            artworkTitle: "Cubes Take Flight",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 2,
             artwork: .swallows,
             scrambleSeed: 0xC0FFEE0D,
             scrambleMoves: 14,
-            caption: "Birds lock wing to wing"
+            caption: "Cubes unfold into swallows"
         ),
         LevelDefinition(
             id: 14,
             title: "Geckos",
-            artworkTitle: "Crawling Colony",
+            artworkTitle: "Ascent on the Column",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 2,
@@ -186,7 +186,7 @@ public enum LevelCatalog {
         LevelDefinition(
             id: 15,
             title: "Koi",
-            artworkTitle: "Still Water",
+            artworkTitle: "Spiral Lotus",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 2,
@@ -197,7 +197,7 @@ public enum LevelCatalog {
         LevelDefinition(
             id: 16,
             title: "Moths",
-            artworkTitle: "Night Garden",
+            artworkTitle: "Owl in the Arch",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 2,
@@ -212,7 +212,7 @@ public enum LevelCatalog {
         LevelDefinition(
             id: 17,
             title: "Sky and Water",
-            artworkTitle: "Metamorphosis",
+            artworkTitle: "Horizon Metamorphosis",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 3,
@@ -224,7 +224,7 @@ public enum LevelCatalog {
         LevelDefinition(
             id: 18,
             title: "Reptiles",
-            artworkTitle: "Drawing Come Alive",
+            artworkTitle: "Off the Page",
             chapter: 4,
             chapterTitle: "Creatures",
             radius: 3,

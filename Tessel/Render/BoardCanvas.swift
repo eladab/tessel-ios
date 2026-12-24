@@ -133,7 +133,8 @@ struct BoardCanvas: View {
         let x = size.width * (-0.3 + 1.6 * sheenProgress)
         let sheen = Gradient(colors: [
             Palette.paper.opacity(0),
-            Color.white.opacity(0.28),
+            Palette.ochreWash.opacity(0.42),
+            Color.white.opacity(0.22),
             Palette.paper.opacity(0)
         ])
         context.fill(

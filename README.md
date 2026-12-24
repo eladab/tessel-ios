@@ -18,11 +18,11 @@ Eighteen handcrafted levels in four chapters:
 1. **Forms** — pure rotation. *First Cube*, *Hollow Frame*, *Tribar*, *Ascending*.
 2. **Anchors** — locked keystones stay fixed and pin the perspective. *Keystone Vault*, *Necker Lattice*, *Cantilever*, *Infinity Wells*.
 3. **Gears** — coupled hexes turn together, some in opposite directions, alongside keystones. *Twin Pivot*, *Counterpoise*, *Escher's Atrium*, *Grand Monument*.
-4. **Creatures** — Escher figure-ground animals. *Swallows*, *Geckos*, *Koi*, *Moths*, *Sky and Water*, *Reptiles*.
+4. **Creatures** — unique multi-tile Escher compositions. *Swallows* (cubes unfolding into flight), *Geckos* (a climb around an isometric column), *Koi* (two fish spiraling a lotus vortex), *Moths* (an owl in a dusk archway), *Sky and Water* (birds becoming fish across the horizon), *Reptiles* (a lizard leaving a flat drawing for a 3D stair).
 
 Play order places *Swallows* immediately after *First Cube*, then weaves the remaining creature boards through the original sculptures. Level ids 1–12 stay stable for saved progress.
 
-The board sits on ivory parchment with faint isometric construction lines and a hex lattice. Slow hexagonal ripples, drifting motes, and distant bird marks keep the field calm. Reduce Motion and UI tests freeze that background.
+The board sits on a warm stone and parchment field with readable isometric drafting, a hex lattice, and framing arcs. Slow zen ripples, drifting paper motes, ink wisps, breathing halos, and distant birds keep the field alive. Reduce Motion and UI tests freeze that background. Shadow planes and creature markings carry a restrained woodblock tint — indigo, celadon, terracotta, ochre, or plum — over the ivory and sumi foundation.
 
 Every scramble is produced from the solved artwork using only legal player moves, so each board is solvable and `par` is the scramble length. Solve detection is rotational-symmetry aware: if a clipped tile looks the same after 60°, 120°, or 180°, any matching orientation counts.
 
