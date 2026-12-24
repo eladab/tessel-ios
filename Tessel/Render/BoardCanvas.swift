@@ -18,7 +18,6 @@ struct BoardCanvas: View {
             let transform = BoardTransform(playfield: playfield, size: proxy.size)
             ZStack {
                 Canvas { context, size in
-                    drawPaper(context: &context, size: size)
                     drawTiles(context: &context, transform: transform)
                     if showsChrome {
                         drawSeams(context: &context, transform: transform)
@@ -42,26 +41,13 @@ struct BoardCanvas: View {
         .accessibilityIdentifier(showsChrome ? "puzzle-board" : "artwork-preview")
     }
 
-    private func drawPaper(context: inout GraphicsContext, size: CGSize) {
-        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.paper))
-        let vignette = Gradient(colors: [Palette.paper.opacity(0), Palette.ink.opacity(0.06)])
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .radialGradient(
-                vignette,
-                center: CGPoint(x: size.width / 2, y: size.height / 2),
-                startRadius: min(size.width, size.height) * 0.2,
-                endRadius: max(size.width, size.height) * 0.72
-            )
-        )
-    }
-
     private func drawTiles(context: inout GraphicsContext, transform: BoardTransform) {
         for hex in playfield.hexes {
             guard let tile = playfield.tiles[hex] else { continue }
             let orientation = orientations[hex] ?? 0
             var tileContext = context
             tileContext.clip(to: transform.hexPath(hex))
+            tileContext.fill(transform.hexPath(hex), with: .color(Palette.paper))
             if lockedWiggle == hex {
                 tileContext.translateBy(x: 1.6, y: 0)
             }

@@ -158,8 +158,103 @@ public enum LevelCatalog {
             ],
             scrambleSeed: 0xC0FFEE0C,
             scrambleMoves: 24
+        ),
+        LevelDefinition(
+            id: 13,
+            title: "Swallows",
+            artworkTitle: "Flock in Flight",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 2,
+            artwork: .swallows,
+            scrambleSeed: 0xC0FFEE0D,
+            scrambleMoves: 14,
+            caption: "Birds lock wing to wing"
+        ),
+        LevelDefinition(
+            id: 14,
+            title: "Geckos",
+            artworkTitle: "Crawling Colony",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 2,
+            artwork: .geckos,
+            locked: [HexCoord(0, 0)],
+            scrambleSeed: 0xC0FFEE0E,
+            scrambleMoves: 16
+        ),
+        LevelDefinition(
+            id: 15,
+            title: "Koi",
+            artworkTitle: "Still Water",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 2,
+            artwork: .koi,
+            scrambleSeed: 0xC0FFEE0F,
+            scrambleMoves: 16
+        ),
+        LevelDefinition(
+            id: 16,
+            title: "Moths",
+            artworkTitle: "Night Garden",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 2,
+            artwork: .moths,
+            couplings: [
+                Coupling(members: [HexCoord(-1, 0), HexCoord(1, 0)])
+            ],
+            scrambleSeed: 0xC0FFEE10,
+            scrambleMoves: 16,
+            caption: "Linked tiles turn together"
+        ),
+        LevelDefinition(
+            id: 17,
+            title: "Sky and Water",
+            artworkTitle: "Metamorphosis",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 3,
+            artwork: .skyAndWater,
+            locked: [HexCoord(0, 0), HexCoord(0, 3), HexCoord(0, -3)],
+            scrambleSeed: 0xC0FFEE11,
+            scrambleMoves: 22
+        ),
+        LevelDefinition(
+            id: 18,
+            title: "Reptiles",
+            artworkTitle: "Drawing Come Alive",
+            chapter: 4,
+            chapterTitle: "Creatures",
+            radius: 3,
+            artwork: .reptiles,
+            locked: [HexCoord(0, 0), HexCoord(3, -3)],
+            couplings: [
+                Coupling(members: [HexCoord(-2, 0), HexCoord(2, 0)]),
+                Coupling(members: [HexCoord(-1, 2), HexCoord(1, -2)], opposing: true)
+            ],
+            scrambleSeed: 0xC0FFEE12,
+            scrambleMoves: 22
         )
     ]
+
+    /// Linear play order. Creature puzzles appear early so the flock is not
+    /// hidden behind the original twelve sculptures. Level ids stay stable.
+    public static let playOrder: [Int] = [
+        1, 13, 2, 3, 14, 4, 5, 6, 15, 7, 8, 9, 16, 10, 11, 12, 17, 18
+    ]
+
+    public static func nextID(after id: Int) -> Int? {
+        guard let index = playOrder.firstIndex(of: id) else { return nil }
+        let next = index + 1
+        guard next < playOrder.count else { return nil }
+        return playOrder[next]
+    }
+
+    public static var lastPlayableID: Int {
+        playOrder.last ?? levels.last?.id ?? 1
+    }
 
     public static func level(id: Int) -> LevelDefinition {
         levels.first { $0.id == id } ?? levels[0]

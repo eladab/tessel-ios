@@ -3,19 +3,21 @@ import SwiftUI
 
 struct GameScreen: View {
     @Bindable var model: GameModel
-    @State private var displayOrientations: [HexCoord: Double] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var motion = BoardMotion(hexes: [], orientations: [:])
     @State private var sheen: Double = 0
-    @State private var animationFrom: [HexCoord: Double] = [:]
-    @State private var animationTo: [HexCoord: Double] = [:]
-    @State private var animationStarted: Date?
+    @State private var settleGeneration = 0
 
     private var isUITest: Bool {
         ProcessInfo.processInfo.arguments.contains("-UITesting")
     }
 
+    private var snapsInstantly: Bool {
+        isUITest || reduceMotion
+    }
+
     var body: some View {
         ZStack {
-            Palette.paper.ignoresSafeArea()
             VStack(spacing: 0) {
                 TopBar(model: model)
                 if model.captionVisible, let caption = model.level.caption {
@@ -26,35 +28,22 @@ struct GameScreen: View {
                         .transition(.opacity)
                         .accessibilityIdentifier("mechanic-caption")
                 }
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: isUITest || animationStarted == nil)) { timeline in
-                    BoardCanvas(
-                        playfield: model.playfield,
-                        orientations: interpolatedOrientations(at: timeline.date),
-                        solved: model.isSolved,
-                        hintHex: model.hintHex,
-                        lockedWiggle: model.lockedWiggle,
-                        pulseCoupling: model.pulseCoupling,
-                        sheenProgress: sheen,
-                        seamOpacity: { a, b in
-                            model.engine.neighborsAreSeamLocked(a, b) ? 1 : 0
-                        },
-                        onTap: { hex in
-                            rotate(hex)
-                        }
-                    )
-                }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 8)
+                board
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 8)
             }
             if model.completionVisible {
                 completionOverlay
             }
         }
+        .background {
+            MuseumBackground()
+        }
         .sheet(isPresented: $model.showingGallery) {
             GalleryView(model: model)
         }
         .onAppear {
-            syncOrientations(animated: false)
+            snapOrientations()
         }
         .onChange(of: model.levelID) { _, _ in
             snapOrientations()
@@ -67,7 +56,7 @@ struct GameScreen: View {
         }
         .onChange(of: model.completionVisible) { _, visible in
             guard visible else { return }
-            if isUITest {
+            if snapsInstantly {
                 sheen = 1
             } else {
                 sheen = 0
@@ -77,6 +66,35 @@ struct GameScreen: View {
             }
         }
         .statusBarHidden(true)
+    }
+
+    @ViewBuilder
+    private var board: some View {
+        if isUITest || !motion.isAnimating {
+            boardCanvas(orientations: visualOrientations(at: Date()))
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
+                boardCanvas(orientations: visualOrientations(at: timeline.date))
+            }
+        }
+    }
+
+    private func boardCanvas(orientations: [HexCoord: Double]) -> BoardCanvas {
+        BoardCanvas(
+            playfield: model.playfield,
+            orientations: orientations,
+            solved: model.isSolved,
+            hintHex: model.hintHex,
+            lockedWiggle: model.lockedWiggle,
+            pulseCoupling: model.pulseCoupling,
+            sheenProgress: sheen,
+            seamOpacity: { a, b in
+                model.engine.neighborsAreSeamLocked(a, b) ? 1 : 0
+            },
+            onTap: { hex in
+                rotate(hex)
+            }
+        )
     }
 
     private var completionOverlay: some View {
@@ -89,7 +107,7 @@ struct GameScreen: View {
             Text("The sculpture holds.")
                 .font(.system(.subheadline, design: .serif))
                 .foregroundStyle(Palette.muted)
-            Button(model.levelID < 12 ? "Next" : "Gallery") {
+            Button(model.levelID == LevelCatalog.lastPlayableID ? "Gallery" : "Next") {
                 model.nextLevel()
             }
             .font(.system(.headline, design: .serif))
@@ -111,65 +129,45 @@ struct GameScreen: View {
         model.tap(hex)
         let after = model.engine.orientations
         guard before != after else { return }
-        if isUITest {
+        if snapsInstantly {
             snapOrientations()
             return
         }
-        animationFrom = currentVisualOrientations()
-        var targets = animationFrom
-        for (coord, value) in after {
-            let previous = before[coord] ?? 0
-            var delta = value - previous
-            if delta > 3 { delta -= 6 }
-            if delta < -3 { delta += 6 }
-            targets[coord] = (animationFrom[coord] ?? Double(previous)) + Double(delta)
-        }
-        animationTo = targets
-        animationStarted = Date()
-        displayOrientations = targets
+        let now = Date().timeIntervalSinceReferenceDate
+        motion.applyRotation(
+            hexes: model.playfield.hexes,
+            before: before,
+            after: after,
+            at: now
+        )
+        scheduleSettle()
     }
 
     private func snapOrientations() {
-        animationStarted = nil
-        displayOrientations = model.engine.orientations.mapValues { Double($0) }
-        animationFrom = displayOrientations
-        animationTo = displayOrientations
+        settleGeneration += 1
+        motion.snap(hexes: model.playfield.hexes, orientations: model.engine.orientations)
     }
 
-    private func syncOrientations(animated: Bool) {
-        snapOrientations()
+    private func visualOrientations(at date: Date) -> [HexCoord: Double] {
+        if motion.settled.isEmpty {
+            return model.engine.orientations.mapValues { Double($0) }
+        }
+        return motion.orientations(at: date.timeIntervalSinceReferenceDate, hexes: model.playfield.hexes)
     }
 
-    private func currentVisualOrientations() -> [HexCoord: Double] {
-        if animationStarted == nil {
-            return displayOrientations.isEmpty
-                ? model.engine.orientations.mapValues { Double($0) }
-                : displayOrientations
+    private func scheduleSettle() {
+        settleGeneration += 1
+        let generation = settleGeneration
+        Task { @MainActor in
+            let nanos = UInt64((RotationAnimator.duration + 0.02) * 1_000_000_000)
+            try? await Task.sleep(nanoseconds: nanos)
+            guard generation == settleGeneration else { return }
+            motion.finishIfNeeded(
+                hexes: model.playfield.hexes,
+                orientations: model.engine.orientations,
+                at: Date().timeIntervalSinceReferenceDate
+            )
         }
-        return interpolatedOrientations(at: Date())
-    }
-
-    private func interpolatedOrientations(at date: Date) -> [HexCoord: Double] {
-        guard let start = animationStarted else {
-            return displayOrientations.isEmpty
-                ? model.engine.orientations.mapValues { Double($0) }
-                : displayOrientations
-        }
-        let t = min(1, date.timeIntervalSince(start) / 0.38)
-        let eased = 1 - pow(1 - t, 3)
-        var result: [HexCoord: Double] = [:]
-        for hex in model.playfield.hexes {
-            let from = animationFrom[hex] ?? 0
-            let to = animationTo[hex] ?? from
-            result[hex] = from + (to - from) * eased
-        }
-        if t >= 1 {
-            DispatchQueue.main.async {
-                animationStarted = nil
-                displayOrientations = animationTo
-            }
-        }
-        return result
     }
 }
 

@@ -2,13 +2,31 @@ import XCTest
 @testable import GameCore
 
 final class LevelCatalogTests: XCTestCase {
-    func testTwelveHandcraftedLevels() {
-        XCTAssertEqual(LevelCatalog.levels.count, 12)
-        XCTAssertEqual(LevelCatalog.levels.map(\.id), Array(1...12))
+    func testEighteenHandcraftedLevels() {
+        XCTAssertEqual(LevelCatalog.levels.count, 18)
+        XCTAssertEqual(LevelCatalog.levels.map(\.id), Array(1...18))
         XCTAssertEqual(LevelCatalog.level(id: 1).hexes.count, 7)
         XCTAssertEqual(LevelCatalog.level(id: 3).hexes.count, 19)
         XCTAssertEqual(LevelCatalog.level(id: 12).hexes.count, 37)
-        XCTAssertEqual(Set(LevelCatalog.levels.map(\.chapter)), [1, 2, 3])
+        XCTAssertEqual(LevelCatalog.level(id: 17).hexes.count, 37)
+        XCTAssertEqual(Set(LevelCatalog.levels.map(\.chapter)), [1, 2, 3, 4])
+        XCTAssertEqual(LevelCatalog.playOrder.count, 18)
+        XCTAssertEqual(Set(LevelCatalog.playOrder), Set(1...18))
+        XCTAssertEqual(LevelCatalog.playOrder[1], 13, "Swallows should appear immediately after First Cube")
+        XCTAssertEqual(LevelCatalog.nextID(after: 1), 13)
+        XCTAssertEqual(LevelCatalog.nextID(after: 18), nil)
+    }
+
+    func testCreatureArtworkIsFigureRich() {
+        for id in [ArtworkID.swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles] {
+            let polygons = Artworks.polygons(for: id)
+            XCTAssertGreaterThan(polygons.count, 20, "\(id) needs a dense tessellation")
+            XCTAssertTrue(polygons.allSatisfy { $0.points.count >= 3 })
+        }
+        XCTAssertGreaterThanOrEqual(CreatureArt.swallowMotif.count, 16)
+        XCTAssertGreaterThanOrEqual(CreatureArt.geckoMotif.count, 24)
+        XCTAssertGreaterThanOrEqual(CreatureArt.koiMotif.count, 16)
+        XCTAssertGreaterThanOrEqual(CreatureArt.mothMotif.count, 20)
     }
 
     func testEveryLevelHasArtworkPolygons() {
@@ -41,7 +59,7 @@ final class LevelCatalogTests: XCTestCase {
         }
     }
 
-    func testAllTwelveLevelsAreSolvableByReversingTheScramble() {
+    func testAllEighteenLevelsAreSolvableByReversingTheScramble() {
         for level in LevelCatalog.levels {
             let field = LevelCatalog.playfield(for: level)
             XCTAssertTrue(
@@ -52,7 +70,7 @@ final class LevelCatalogTests: XCTestCase {
     }
 
     func testSolvedAssemblyMatchesWorldArtwork() {
-        for level in [LevelCatalog.level(id: 1), LevelCatalog.level(id: 3), LevelCatalog.level(id: 12)] {
+        for level in [LevelCatalog.level(id: 1), LevelCatalog.level(id: 3), LevelCatalog.level(id: 12), LevelCatalog.level(id: 13), LevelCatalog.level(id: 17)] {
             let field = LevelCatalog.playfield(for: level)
             let solved = Dictionary(uniqueKeysWithValues: field.hexes.map { ($0, 0) })
             var compared = 0

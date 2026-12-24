@@ -8,21 +8,18 @@ struct GalleryView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 18) {
-                    ForEach(LevelCatalog.levels) { level in
-                        Button {
-                            model.load(level: level.id)
-                        } label: {
-                            galleryCard(level)
+            ZStack {
+                MuseumBackground(animated: false)
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        ForEach(LevelCatalog.playOrder, id: \.self) { id in
+                            galleryButton(id: id)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("gallery-level-\(level.id)")
                     }
+                    .padding(20)
                 }
-                .padding(20)
+                .scrollContentBackground(.hidden)
             }
-            .background(Palette.paper)
             .navigationTitle("Gallery")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -33,6 +30,17 @@ struct GalleryView: View {
             }
         }
         .accessibilityIdentifier("gallery-sheet")
+    }
+
+    private func galleryButton(id: Int) -> some View {
+        let level = LevelCatalog.level(id: id)
+        return Button {
+            model.load(level: level.id)
+        } label: {
+            galleryCard(level)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("gallery-level-\(level.id)")
     }
 
     private func galleryCard(_ level: LevelDefinition) -> some View {

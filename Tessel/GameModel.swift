@@ -25,7 +25,7 @@ final class GameModel {
         let progress = ProgressStore(defaults: defaults)
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-UITesting")
         let requestedLevel = uiTesting ? 1 : progress.currentLevel
-        let resolvedLevel = min(max(1, requestedLevel), LevelCatalog.levels.count)
+        let resolvedLevel = min(max(1, requestedLevel), LevelCatalog.levels.map(\.id).max() ?? 1)
         let playfield = LevelCatalog.playfield(id: resolvedLevel)
         let puzzle = PuzzleEngine(playfield: playfield)
 
@@ -50,7 +50,7 @@ final class GameModel {
     var isSolved: Bool { engine.isSolved }
 
     func load(level id: Int) {
-        levelID = min(max(1, id), LevelCatalog.levels.count)
+        levelID = min(max(1, id), LevelCatalog.levels.map(\.id).max() ?? 1)
         store.currentLevel = levelID
         engine = PuzzleEngine(playfield: LevelCatalog.playfield(id: levelID))
         hintHex = nil
@@ -122,8 +122,8 @@ final class GameModel {
     }
 
     func nextLevel() {
-        if levelID < LevelCatalog.levels.count {
-            load(level: levelID + 1)
+        if let next = LevelCatalog.nextID(after: levelID) {
+            load(level: next)
         } else {
             showingGallery = true
         }
