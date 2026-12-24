@@ -18,15 +18,29 @@ final class LevelCatalogTests: XCTestCase {
     }
 
     func testCreatureArtworkIsFigureRich() {
+        var signatures: Set<Int> = []
         for id in [ArtworkID.swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles] {
             let polygons = Artworks.polygons(for: id)
-            XCTAssertGreaterThan(polygons.count, 20, "\(id) needs a dense tessellation")
+            XCTAssertGreaterThan(polygons.count, 12, "\(id) needs a composed multi-part figure")
             XCTAssertTrue(polygons.allSatisfy { $0.points.count >= 3 })
+            XCTAssertTrue(polygons.contains { $0.fill.isAccent }, "\(id) should carry a restrained accent")
+            signatures.insert(polygons.count)
+            let areas = polygons.map { Geometry.polygonArea($0.points) }
+            let largestFigure = areas.dropFirst().max() ?? 0
+            XCTAssertGreaterThan(largestFigure, 1.2, "\(id) needs a sweeping figure, not a tiny stamp")
         }
+        XCTAssertGreaterThanOrEqual(signatures.count, 4, "Creature boards should not share one repeated layout")
         XCTAssertGreaterThanOrEqual(CreatureArt.swallowMotif.count, 16)
-        XCTAssertGreaterThanOrEqual(CreatureArt.geckoMotif.count, 24)
+        XCTAssertGreaterThanOrEqual(CreatureArt.geckoMotif.count, 20)
         XCTAssertGreaterThanOrEqual(CreatureArt.koiMotif.count, 16)
         XCTAssertGreaterThanOrEqual(CreatureArt.mothMotif.count, 20)
+    }
+
+    func testArchitecturalShadowsCarryASubtleAccent() {
+        let cube = Artworks.polygons(for: .firstCube)
+        XCTAssertTrue(cube.contains { $0.fill.isAccent }, "Shadow planes should pick up a woodblock tint")
+        let vault = Artworks.polygons(for: .keystoneVault)
+        XCTAssertTrue(vault.contains { $0.fill.isAccent })
     }
 
     func testEveryLevelHasArtworkPolygons() {

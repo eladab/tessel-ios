@@ -61,7 +61,32 @@ public enum Artworks {
         case .swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles:
             break
         }
-        return scene.projectedPolygons()
+        return tintShadows(scene.projectedPolygons(), for: id)
+    }
+
+    /// Whisper of woodblock color on shadow planes. Ivory, ink, and stone stay dominant.
+    private static func tintShadows(_ polygons: [WorldPolygon], for id: ArtworkID) -> [WorldPolygon] {
+        let accent = shadowAccent(for: id)
+        return polygons.map { polygon in
+            var tinted = polygon
+            if polygon.fill == EscherInk.left || polygon.fill == EscherInk.leftDeep || polygon.fill == EscherInk.recess {
+                tinted.fill = polygon.fill.mixed(with: accent, amount: 0.30)
+            }
+            return tinted
+        }
+    }
+
+    private static func shadowAccent(for id: ArtworkID) -> InkColor {
+        switch id {
+        case .firstCube, .hollowFrame, .tribar, .ascending:
+            return EscherInk.ochre
+        case .keystoneVault, .neckerLattice, .cantilever, .infinityWells:
+            return EscherInk.indigo
+        case .twinPivot, .counterpoise, .escherAtrium, .grandMonument:
+            return EscherInk.terracotta
+        case .swallows, .geckos, .koi, .moths, .skyAndWater, .reptiles:
+            return EscherInk.celadon
+        }
     }
 
     // MARK: - Chapter I

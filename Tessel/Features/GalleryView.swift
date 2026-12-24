@@ -9,7 +9,7 @@ struct GalleryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                MuseumBackground(animated: false)
+                MuseumBackground(animated: true, chapter: 0)
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 18) {
                         ForEach(LevelCatalog.playOrder, id: \.self) { id in
